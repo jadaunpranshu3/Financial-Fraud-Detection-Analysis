@@ -1,47 +1,68 @@
-# 💳 Financial Fraud Detection Analysis
+Financial Fraud Detection Analysis
 
-## 📌 Project Overview
-This project analyzes financial transaction data to identify fraudulent transactions using Python, SQL, Pandas, and Matplotlib. The goal is to discover fraud patterns and provide business recommendations that can help financial institutions reduce fraud.
+Exploratory analysis of 6.3 million mobile-money transactions to find where fraud happens and what it looks like, using Python, Pandas, Matplotlib and MySQL.
 
----
+ Problem
 
-## 🛠️ Technologies Used
-- Python
-- Pandas
-- NumPy
-- Matplotlib
-- MySQL
-- SQLAlchemy
-- Jupyter Notebook
+Fraud is rare but expensive. This project answers four questions a fraud team would ask:
 
----
+How rare is fraud in the data?
+Which transaction types does it happen in?
+How do fraudulent transactions differ in amount from normal ones?
+Where should a bank put its monitoring rules first?
+ Dataset
+Synthetic mobile-money transaction log (PaySim), from Kaggle: Synthetic Financial Datasets For Fraud Detection
+6,362,620 rows × 11 columns
+Columns: step, type, amount, nameOrig, oldbalanceOrg, newbalanceOrig, nameDest, oldbalanceDest, newbalanceDest, isFraud, isFlaggedFraud
+The dataset is not included in this repo because of its size. Download it from Kaggle and set the path in the notebook.
+Key Findings
+Finding	Number
+Total transactions	6,362,620
+Fraudulent transactions	8,213 (0.13%)
+Fraud in CASH_OUT	4,116
+Fraud in TRANSFER	4,097
+Fraud in PAYMENT, CASH_IN, DEBIT	0
+Fraud rate within TRANSFER	0.77%
+Fraud rate within CASH_OUT	0.18%
+Average fraud amount	1,467,967
+Average non-fraud amount	178,197 (fraud is ~8× larger)
+Median fraud amount	441,423
+Largest fraud amount	10,000,000
 
-## 📊 Analysis Performed
-- Data Cleaning
-- SQL Database Connection
-- Exploratory Data Analysis (EDA)
-- Fraud vs Non-Fraud Analysis
-- Transaction Type Analysis
-- Average Transaction Amount Analysis
-- Business Insights
-- Data Visualization
+What this means
 
----
+The data is extremely imbalanced. Only about 1 in 775 transactions is fraud, so accuracy alone would be a misleading metric.
+Fraud only appears in CASH_OUT and TRANSFER. The other three types had no fraud at all.
+TRANSFER is riskier per transaction. Fraud counts are almost equal in both types, but TRANSFER is a much smaller type (532,909 transactions vs 2,237,500 for CASH_OUT), so its fraud rate is about 4× higher.
+Fraudulent transactions are much larger on average than normal ones.
+ Business Recommendations
+Prioritise monitoring on TRANSFER and CASH_OUT. Rules on the other three types would catch nothing in this data.
+Apply extra verification to high-value TRANSFER transactions first, since they have the highest fraud rate.
+Because fraud is so rare, use models and metrics built for imbalanced data (precision, recall, PR-AUC) rather than accuracy.
+ Tech Stack
 
-## 🔍 Key Insights
-- Fraud transactions are much fewer than normal transactions.
-- Most fraud occurs in **CASH_OUT** and **TRANSFER** transaction types.
-- Fraud transactions generally involve higher transaction amounts.
-- Most fraudulent transactions reduce the sender's account balance to zero.
+Python · Pandas · NumPy · Matplotlib · MySQL · SQLAlchemy · PyMySQL · Jupyter Notebook
 
----
-
-## 💡 Business Recommendations
-- Monitor high-value CASH_OUT and TRANSFER transactions.
-- Apply additional verification for suspicious transactions.
-- Use fraud detection models for highly imbalanced datasets.
-
----
-
-## 📈 Conclusion
-This project demonstrates practical data analysis skills using SQL, Python, Pandas, and data visualization to identify fraud patterns and generate actionable business insights.
+ What the Notebook Covers
+Loading and inspecting the dataset
+Connecting to MySQL and loading a 1,000-row sample into a transactions table
+Fraud vs non-fraud counts and percentages
+Fraud by transaction type, fraud rate by type, and average amounts
+Visualisations: class balance, type distribution, average amount (fraud vs non-fraud), fraud by type, amount distribution
+Business summary and recommendations
+How to Run
+bash
+git clone https://github.com/jadaunpranshu3/Financial-Fraud-Detection-Analysis.git
+cd Financial-Fraud-Detection-Analysis
+pip install pandas numpy matplotlib mysql-connector-python sqlalchemy pymysql jupyter
+jupyter notebook
+Download the dataset from Kaggle and update the CSV path in the notebook.
+For the MySQL section, create a database and a transactions table, then provide your own credentials. Do not hard-code your password in the notebook.
+Limitations
+The data is synthetic, so real-world fraud patterns will differ.
+This is descriptive analysis. No predictive model has been built yet.
+The MySQL section currently uses a 1,000-row sample, not the full dataset.
+Next Steps
+Build a baseline classifier (Logistic Regression, XGBoost) with imbalance handling and evaluate with precision, recall and PR-AUC
+Add a SQL file with analysis queries run on the full dataset
+Build a Power BI / Tableau dashboard
